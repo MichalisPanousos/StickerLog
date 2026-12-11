@@ -23,6 +23,6 @@ struct StickerCardView: View {
                 .foregroundStyle(.primary)
         }
         .padding(10)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+        .mintCard(cornerRadius: 12)
     }
 }

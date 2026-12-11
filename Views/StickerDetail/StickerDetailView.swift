@@ -102,7 +102,7 @@ struct StickerDetailView: View {
             }
         }
         .padding()
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .mintCard(cornerRadius: 10)
     }
 
     /// Saves the typed price if it was edited and is valid; otherwise restores the current price.
@@ -173,6 +173,6 @@ struct StickerDetailView: View {
             }
         }
         .padding()
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .mintCard(cornerRadius: 10)
     }
 }

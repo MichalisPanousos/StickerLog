@@ -74,6 +74,6 @@ private struct StickerSaleRowView: View {
                 .fontWeight(.medium)
         }
         .padding(12)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .mintCard(cornerRadius: 10)
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 extension FormatStyle where Self == Decimal.FormatStyle.Currency {
     static var eur: Self { .currency(code: "EUR") }
@@ -44,3 +45,26 @@ extension Int {
 
 /// Shown under a quantity field whose text isn't a valid quantity.
 let invalidQuantityMessage = "Enter a whole number up to \(Int.maxStickerQuantity.formatted())."
+
+// MARK: - Theme
+
+extension Color {
+    /// #EEF7F1. Cards, stat boxes, the history section and form rows.
+    static let mintBackground = Color(red: 238 / 255, green: 247 / 255, blue: 241 / 255)
+    /// #D4EBDD. Subtle 1pt card borders and the empty photo placeholder.
+    static let mintStrong = Color(red: 212 / 255, green: 235 / 255, blue: 221 / 255)
+    /// #2E7D55. App tint. Deeper than a pastel so tinted text stays readable
+    /// (about 5:1 on white, 4.6:1 on mintBackground).
+    static let mintAccent = Color(red: 46 / 255, green: 125 / 255, blue: 85 / 255)
+}
+
+extension View {
+    /// Mint surface with a subtle 1pt deeper-mint border, so cards stand out on white.
+    func mintCard(cornerRadius: CGFloat) -> some View {
+        background(Color.mintBackground, in: RoundedRectangle(cornerRadius: cornerRadius))
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .strokeBorder(Color.mintStrong, lineWidth: 1)
+            }
+    }
+}

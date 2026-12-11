@@ -24,7 +24,10 @@ struct AddUnitsView: View {
                             .foregroundStyle(.red)
                     }
                 }
+                .listRowBackground(Color.mintBackground)
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.white)
             .navigationTitle("Add Units")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

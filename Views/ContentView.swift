@@ -10,5 +10,7 @@ struct ContentView: View {
                 EventsListView()
             }
         }
+        .tint(Color.mintAccent)
+        .preferredColorScheme(.light)  // light only, no dark mode support
     }
 }

@@ -16,7 +16,7 @@ struct StatsHeader: View {
         }
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: cornerRadius))
+        .mintCard(cornerRadius: cornerRadius)
     }
 
     private func cell(_ stat: (label: String, value: String)) -> some View {

@@ -19,8 +19,11 @@ struct EventsListView: View {
                             NavigationLink(value: event) {
                                 EventRowView(event: event)
                             }
+                            .listRowBackground(Color.mintBackground)
                         }
                     }
+                    .scrollContentBackground(.hidden)
+                    .background(Color.white)
                 }
             }
             .navigationTitle("Events")

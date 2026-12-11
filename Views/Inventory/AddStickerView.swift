@@ -34,6 +34,7 @@ struct AddStickerView: View {
                 Section {
                     photoPicker
                 }
+                .listRowBackground(Color.mintBackground)
 
                 Section("Details") {
                     TextField("Name", text: $name)
@@ -59,6 +60,7 @@ struct AddStickerView: View {
                             .foregroundStyle(.red)
                     }
                 }
+                .listRowBackground(Color.mintBackground)
 
                 if draft != nil {
                     Section {
@@ -67,8 +69,11 @@ struct AddStickerView: View {
                             dismiss()
                         }
                     }
+                    .listRowBackground(Color.mintBackground)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.white)
             .navigationTitle(draft == nil ? "New Sticker" : "Complete Sticker")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

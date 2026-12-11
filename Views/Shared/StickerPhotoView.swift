@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Sticker photo, or a gray placeholder. Fills whatever frame the caller gives it and clips to it,
+/// Sticker photo, or a light mint placeholder. Fills whatever frame the caller gives it and clips to it,
 /// so wide or tall photos never push the layout past that frame.
 struct StickerPhotoView: View {
     let data: Data?
@@ -8,7 +8,7 @@ struct StickerPhotoView: View {
     var placeholderFont: Font = .body
 
     var body: some View {
-        Color(.systemGray5)
+        Color.mintStrong
             .overlay {
                 if let data, let uiImage = UIImage(data: data) {
                     Image(uiImage: uiImage)

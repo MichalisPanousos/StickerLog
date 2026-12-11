@@ -48,9 +48,14 @@ struct RemoveUnitsView: View {
         NavigationStack {
             Form {
                 quantitySection
+                    .listRowBackground(Color.mintBackground)
                 destinationSection
+                    .listRowBackground(Color.mintBackground)
                 eventDetailSection
+                    .listRowBackground(Color.mintBackground)
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.white)
             .navigationTitle("Remove Units")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

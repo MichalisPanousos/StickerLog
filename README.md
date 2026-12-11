@@ -4,6 +4,7 @@ An iOS app for keeping track of a sticker stock: how many of each sticker you ha
 
 - **Platform:** iOS 18, SwiftUI, SwiftData (no third-party dependencies)
 - **Currency:** euro only
+- **Look:** light mode only. White screens, mint cards and form rows, and a green tint (#2E7D55). The colors and the `mintCard` helper live in `Helpers/Formatters.swift`. Red marks removals, errors and drafts.
 - **Storage:** on-device SwiftData store
 
 To build it, see [MAC_SETUP.md](MAC_SETUP.md). The project was written on Windows and has no `.xcodeproj` in the repo; you create one in Xcode and add the source folders by hand. Any new `.swift` file therefore has to be added to the Xcode project manually.
@@ -146,7 +147,7 @@ StickerLog/
 │       ├── StatsHeader.swift      Row of stat cells used on several screens
 │       └── StickerPhotoView.swift Photo or placeholder, clipped to its frame
 ├── Helpers/
-│   └── Formatters.swift           EUR format, price and quantity parsing
+│   └── Formatters.swift           EUR format, price and quantity parsing, theme colors
 ├── Tests/
 │   └── RecordAndParsingTests.swift  Swift Testing: invariants, drafts, parsing, sorting
 └── MAC_SETUP.md                   Xcode setup on a Mac

@@ -10,7 +10,7 @@ struct HistoryRowView: View {
     }
 
     private var quantityColor: Color {
-        entry.quantityChange >= 0 ? .green : .red
+        entry.quantityChange >= 0 ? .mintAccent : .red
     }
 
     private var label: String {
