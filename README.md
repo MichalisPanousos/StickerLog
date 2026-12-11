@@ -26,6 +26,7 @@ Three SwiftData models in `Models/`, registered in `StickerLogApp.swift`.
 | `unitPrice` | `Decimal` | Current price in EUR, rounded to 2 decimals |
 | `currentUnits` | `Int` | Running stock count; see the invariants below |
 | `dateCreated` | `Date` | |
+| `isDraft` | `Bool` | Default `false`; added after release, so it must keep its default. `true` for an imported photo still waiting for details |
 | `logEntries` | `[LogEntry]` | Cascade delete, inverse of `LogEntry.sticker` |
 
 Computed (not stored):
@@ -64,7 +65,7 @@ Computed: `totalUnitsSold` and `totalValue`, counting only sales whose sticker s
 
 ## Core rules and invariants
 
-The compiler doesn't enforce these, and breaking them silently corrupts data. `Tests/RecordAndParsingTests.swift` checks rules 1, 3, 4 and 5.
+The compiler doesn't enforce these, and breaking them silently corrupts data. `Tests/RecordAndParsingTests.swift` checks rules 1, 3, 4, 5 and 7.
 
 1. **`currentUnits` always equals the sum of the sticker's `LogEntry.quantityChange` values.** It is changed only by `Sticker.record(_:type:event:)`, which also creates the matching `LogEntry` and saves. Never write to `currentUnits` directly, and never add a UI field that edits it.
 2. **Stock never goes negative.** `record()` refuses a change that would take `currentUnits` below 0, and the Remove Units form won't let you remove more than are in stock.
@@ -72,6 +73,8 @@ The compiler doesn't enforce these, and breaking them silently corrupts data. `T
 4. **Corrections never belong to an event.** A `.correction` entry always has `event == nil` and no price, even if an event is passed to `record()`. Corrections show in the sticker's history, never in event views.
 5. **Deleting a sticker cascades to its log entries.** SwiftData deletes them through the cascade rule; don't delete them by hand first. Its sales disappear from event totals too. The detail screen deletes only after it has left the screen, so no view renders a deleted model.
 6. **A new sticker with 0 units gets no history entry.** With a starting quantity above 0, its first entry is an `.added` one.
+7. **A draft is an empty shell until completed.** It has `name ""`, `unitPrice 0`, `currentUnits 0` and no log entries, so it can never be in an event. It's completed only by `Sticker.completeDraft(name:unitPrice:initialUnits:)`. That sets the fields and `isDraft = false`, then records the starting quantity through `record()`, following rule 6.
+8. **A draft never opens the sticker detail screen.** Add Units and Remove Units can't run on an incomplete sticker. Drafts are left out of the Inventory header totals and search results.
 
 ### Input rules (`Helpers/Formatters.swift`)
 
@@ -88,11 +91,17 @@ A `TabView` with two tabs (`Views/ContentView.swift`).
 ### Inventory tab
 
 - **Inventory** (`InventoryView`): a two-column grid of sticker cards with photo, name, units and value.
-  - **Header:** Items (distinct stickers), Total Units and Total Value, always for the whole inventory.
-  - **Search:** filters by name, ignoring case and accents. Shows "No stickers match" when nothing matches.
+  - **Drafts** come first, in import order. Their cards show "Missing details" in red and "–" for units and value.
+  - **Header:** Items (distinct stickers), Total Units and Total Value, always for the whole inventory, drafts excluded.
+  - **Banner:** a red "N stickers need details" banner under the header while any drafts exist.
+  - **Search:** filters by name, ignoring case and accents, and never shows drafts. Shows "No stickers match" when nothing matches.
   - **Sort menu:** Name (A–Z), Last updated (the default), Quantity high→low or low→high, Total value high→low or low→high. Ties are ordered by name. The choice is saved in `@AppStorage("inventorySort")`.
-  - **+ button:** opens New Sticker.
+  - **+ menu:**
+    - **New Sticker** opens the New Sticker form.
+    - **Import Photos** opens a multi-select photo picker and creates one draft per photo. Loading and downscaling run off the main thread, and the drafts are saved once at the end.
+  - **Tapping a sticker** opens its detail screen. **Tapping a draft** opens Complete Sticker.
 - **New Sticker** (`AddStickerView`): photo picker, name, unit price, starting quantity.
+- **Complete Sticker** (`AddStickerView(draft:)`): the same form and validation as New Sticker, prefilled with the draft's photo, which you can replace. It also has a **Delete Draft** button.
 - **Sticker detail** (`StickerDetailView`):
   - Photo and an editable unit price, saved when the field loses focus or you leave the screen.
   - Units and Total Value stats.
@@ -122,9 +131,9 @@ StickerLog/
 ├── Views/
 │   ├── ContentView.swift          Tab bar
 │   ├── Inventory/
-│   │   ├── InventoryView.swift    Grid, search, sorting (StickerSort)
+│   │   ├── InventoryView.swift    Grid, search, sorting (StickerSort), photo import
 │   │   ├── StickerCardView.swift  Grid card
-│   │   └── AddStickerView.swift   New sticker form, photo downscaling
+│   │   └── AddStickerView.swift   New / Complete Sticker form, photo downscaling
 │   ├── StickerDetail/
 │   │   ├── StickerDetailView.swift
 │   │   ├── AddUnitsView.swift
@@ -139,6 +148,6 @@ StickerLog/
 ├── Helpers/
 │   └── Formatters.swift           EUR format, price and quantity parsing
 ├── Tests/
-│   └── RecordAndParsingTests.swift  Swift Testing: invariants, parsing, sorting
+│   └── RecordAndParsingTests.swift  Swift Testing: invariants, drafts, parsing, sorting
 └── MAC_SETUP.md                   Xcode setup on a Mac
 ```

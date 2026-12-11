@@ -2,7 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 
+/// New Sticker form. Given a draft, the same form becomes "Complete Sticker" for that draft.
 struct AddStickerView: View {
+    let draft: Sticker?
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
@@ -12,6 +15,12 @@ struct AddStickerView: View {
     @State private var name = ""
     @State private var unitPriceText = ""
     @State private var initialQuantityText = "0"
+    @State private var pendingDelete = false
+
+    init(draft: Sticker? = nil) {
+        self.draft = draft
+        _photoData = State(initialValue: draft?.photoData)
+    }
 
     private var isValid: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty
@@ -50,8 +59,17 @@ struct AddStickerView: View {
                             .foregroundStyle(.red)
                     }
                 }
+
+                if draft != nil {
+                    Section {
+                        Button("Delete Draft", role: .destructive) {
+                            pendingDelete = true
+                            dismiss()
+                        }
+                    }
+                }
             }
-            .navigationTitle("New Sticker")
+            .navigationTitle(draft == nil ? "New Sticker" : "Complete Sticker")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -71,6 +89,13 @@ struct AddStickerView: View {
                 guard !Task.isCancelled else { return }
                 photoData = original.flatMap(Self.downscaledJPEG)
                 isLoadingPhoto = false
+            }
+            .onDisappear {
+                // Delete only after the form has left the screen, so nothing renders a deleted model.
+                if pendingDelete, let draft {
+                    modelContext.delete(draft)
+                    try? modelContext.save()
+                }
             }
         }
     }
@@ -105,7 +130,8 @@ struct AddStickerView: View {
 
     /// Shrinks a picked photo so its longest side is at most `maxDimension` px and re-encodes it as JPEG.
     /// Transparent areas become white, since JPEG has no alpha.
-    private static func downscaledJPEG(_ data: Data) -> Data? {
+    /// Nonisolated so bulk import can run it off the main thread; it touches no view state.
+    nonisolated static func downscaledJPEG(_ data: Data) -> Data? {
         let maxDimension: CGFloat = 1024
         guard let image = UIImage(data: data) else { return nil }
         let scale = min(1, maxDimension / max(image.size.width, image.size.height))
@@ -126,6 +152,17 @@ struct AddStickerView: View {
         guard let price = Decimal(userInput: unitPriceText),
               let quantity = Int(quantityInput: initialQuantityText)
         else { return }
+
+        if let draft {
+            draft.photoData = photoData
+            draft.completeDraft(
+                name: name.trimmingCharacters(in: .whitespaces),
+                unitPrice: price,
+                initialUnits: quantity
+            )
+            dismiss()
+            return
+        }
 
         let sticker = Sticker(
             name: name.trimmingCharacters(in: .whitespaces),

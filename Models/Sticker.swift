@@ -9,6 +9,9 @@ final class Sticker {
     var unitPrice: Decimal
     var currentUnits: Int
     var dateCreated: Date
+    /// An imported photo still waiting for name, price and quantity. A draft has name "",
+    /// unitPrice 0, currentUnits 0 and no log entries. Added later, so it must keep its default.
+    var isDraft: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \LogEntry.sticker)
     var logEntries: [LogEntry] = []
@@ -55,6 +58,20 @@ extension Sticker {
         currentUnits += change
 
         try? context.save()
+    }
+
+    /// Turns a draft into a normal sticker. The initial quantity goes through `record()`,
+    /// so the "+N added" entry exists and `currentUnits` stays equal to the sum of entries.
+    /// 0 units creates no entry, like a new sticker created with 0 units.
+    func completeDraft(name: String, unitPrice: Decimal, initialUnits: Int) {
+        self.name = name
+        self.unitPrice = unitPrice
+        isDraft = false
+        if initialUnits > 0 {
+            record(initialUnits, type: .added)
+        } else {
+            try? modelContext?.save()
+        }
     }
 }
 

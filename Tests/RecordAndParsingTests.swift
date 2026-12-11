@@ -94,6 +94,43 @@ struct RecordTests {
         #expect(names(.valueDescending) == ["Old", "alpha", "New"])
         #expect(names(.valueAscending) == ["alpha", "New", "Old"])
     }
+
+    private func makeDraft() -> Sticker {
+        let draft = Sticker(name: "", photoData: Data([1]), unitPrice: 0)
+        draft.isDraft = true
+        context.insert(draft)
+        return draft
+    }
+
+    @Test func completingDraftRecordsInitialUnits() {
+        let event = makeEvent()
+        let draft = makeDraft()
+        #expect(draft.currentUnits == 0)
+        #expect(draft.logEntries.isEmpty)
+        #expect(!makeSticker().isDraft)  // stickers default to not-draft
+
+        draft.completeDraft(name: "Cat", unitPrice: 2, initialUnits: 5)
+
+        #expect(!draft.isDraft)
+        #expect(draft.name == "Cat")
+        #expect(draft.unitPrice == 2)
+        #expect(draft.currentUnits == 5)
+        #expect(draft.logEntries.reduce(0) { $0 + $1.quantityChange } == 5)
+        #expect(draft.logEntries.count == 1)
+        #expect(draft.logEntries.first?.type == .added)
+        #expect(draft.logEntries.first?.event == nil)
+        #expect(event.totalUnitsSold == 0)
+        #expect(event.totalValue == 0)
+    }
+
+    @Test func completingDraftWithZeroUnitsCreatesNoEntry() {
+        let draft = makeDraft()
+        draft.completeDraft(name: "Dog", unitPrice: 1, initialUnits: 0)
+
+        #expect(!draft.isDraft)
+        #expect(draft.currentUnits == 0)
+        #expect(draft.logEntries.isEmpty)
+    }
 }
 
 struct InputParsingTests {

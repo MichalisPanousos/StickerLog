@@ -8,16 +8,17 @@ struct StickerCardView: View {
             StickerPhotoView(data: sticker.photoData, cornerRadius: 10, placeholderFont: .largeTitle)
                 .aspectRatio(1, contentMode: .fit)
 
-            Text(sticker.name)
+            Text(sticker.isDraft ? "Missing details" : sticker.name)
                 .font(.subheadline)
                 .fontWeight(.medium)
+                .foregroundStyle(sticker.isDraft ? Color.red : Color.primary)
                 .lineLimit(1)
 
-            Text("\(sticker.currentUnits) units")
+            Text(sticker.isDraft ? "–" : "\(sticker.currentUnits) units")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
-            Text(sticker.totalValue, format: .eur)
+            Text(sticker.isDraft ? "–" : sticker.totalValue.formatted(.eur))
                 .font(.caption)
                 .foregroundStyle(.primary)
         }
