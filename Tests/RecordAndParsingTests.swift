@@ -73,6 +73,27 @@ struct RecordTests {
 
         #expect(try context.fetchCount(FetchDescriptor<LogEntry>()) == 0)
     }
+
+    @Test func inventorySortOrders() {
+        let old = Sticker(name: "Old", unitPrice: 1, dateCreated: Date(timeIntervalSinceNow: -86_400))
+        let new = Sticker(name: "New", unitPrice: 5, dateCreated: Date(timeIntervalSinceNow: -60))
+        let alpha = Sticker(name: "alpha", unitPrice: 5, dateCreated: Date(timeIntervalSinceNow: -172_800))
+        for sticker in [old, new, alpha] { context.insert(sticker) }
+        old.record(10, type: .added)  // log entry makes Old the most recently updated
+
+        #expect(old.lastUpdated > old.dateCreated)
+        #expect(new.lastUpdated == new.dateCreated)
+
+        let stickers = [new, old, alpha]
+        func names(_ sort: StickerSort) -> [String] { sort.apply(stickers).map(\.name) }
+        #expect(names(.name) == ["alpha", "New", "Old"])
+        #expect(names(.lastUpdated) == ["Old", "New", "alpha"])
+        // New and alpha tie on 0 units / 0 value, so name decides.
+        #expect(names(.quantityDescending) == ["Old", "alpha", "New"])
+        #expect(names(.quantityAscending) == ["alpha", "New", "Old"])
+        #expect(names(.valueDescending) == ["Old", "alpha", "New"])
+        #expect(names(.valueAscending) == ["alpha", "New", "Old"])
+    }
 }
 
 struct InputParsingTests {

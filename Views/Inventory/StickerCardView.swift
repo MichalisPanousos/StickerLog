@@ -3,10 +3,6 @@ import SwiftUI
 struct StickerCardView: View {
     let sticker: Sticker
 
-    private var totalValue: Decimal {
-        Decimal(sticker.currentUnits) * sticker.unitPrice
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             StickerPhotoView(data: sticker.photoData, cornerRadius: 10, placeholderFont: .largeTitle)
@@ -21,7 +17,7 @@ struct StickerCardView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
-            Text(totalValue, format: .eur)
+            Text(sticker.totalValue, format: .eur)
                 .font(.caption)
                 .foregroundStyle(.primary)
         }

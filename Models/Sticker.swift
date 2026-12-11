@@ -57,3 +57,14 @@ extension Sticker {
         try? context.save()
     }
 }
+
+extension Sticker {
+    var totalValue: Decimal {
+        Decimal(currentUnits) * unitPrice
+    }
+
+    /// Most recent of `dateCreated` and the dates of its log entries. Computed, not stored.
+    var lastUpdated: Date {
+        max(dateCreated, logEntries.map(\.date).max() ?? dateCreated)
+    }
+}

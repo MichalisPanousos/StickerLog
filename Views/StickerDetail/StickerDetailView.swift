@@ -12,10 +12,6 @@ struct StickerDetailView: View {
     @State private var pendingDelete = false
     @FocusState private var priceFocused: Bool
 
-    private var totalValue: Decimal {
-        Decimal(sticker.currentUnits) * sticker.unitPrice
-    }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -121,8 +117,10 @@ struct StickerDetailView: View {
 
     private var statsRow: some View {
         StatsHeader(
-            leading: ("Units", "\(sticker.currentUnits)"),
-            trailing: ("Total Value", totalValue.formatted(.eur)),
+            stats: [
+                ("Units", "\(sticker.currentUnits)"),
+                ("Total Value", sticker.totalValue.formatted(.eur))
+            ],
             cornerRadius: 10
         )
     }

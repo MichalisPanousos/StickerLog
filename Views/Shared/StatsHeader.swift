@@ -1,16 +1,18 @@
 import SwiftUI
 
-/// Two stat cells side by side with a divider, on a rounded background.
+/// Stat cells side by side with dividers between them, on a rounded background.
 struct StatsHeader: View {
-    let leading: (label: String, value: String)
-    let trailing: (label: String, value: String)
+    let stats: [(label: String, value: String)]
     var cornerRadius: CGFloat = 12
 
     var body: some View {
         HStack(spacing: 0) {
-            cell(leading)
-            Divider().frame(height: 36)
-            cell(trailing)
+            ForEach(stats.indices, id: \.self) { index in
+                if index > 0 {
+                    Divider().frame(height: 36)
+                }
+                cell(stats[index])
+            }
         }
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
@@ -22,6 +24,8 @@ struct StatsHeader: View {
             Text(stat.value)
                 .font(.title3)
                 .fontWeight(.semibold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(stat.label)
                 .font(.caption)
                 .foregroundStyle(.secondary)

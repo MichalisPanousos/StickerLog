@@ -30,10 +30,10 @@ struct EventDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                StatsHeader(
-                    leading: ("Units Sold", "\(event.totalUnitsSold)"),
-                    trailing: ("Total Value", event.totalValue.formatted(.eur))
-                )
+                StatsHeader(stats: [
+                    ("Units Sold", "\(event.totalUnitsSold)"),
+                    ("Total Value", event.totalValue.formatted(.eur))
+                ])
                 .padding(.horizontal)
 
                 LazyVStack(spacing: 8) {
